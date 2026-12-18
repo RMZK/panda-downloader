@@ -69,6 +69,3 @@ is added as a smoke test of the separate windows).
 Menu, card and sidebar icons are Google's Material Symbols (Rounded,
 filled; Apache License 2.0), built in through the `egui_material_icons` crate
 (MIT). No logos or icons from the original program are included.
-
-How the site rules work (and where each value comes from): `MECHANICS.md` §7
-and `mechanics.json`.
