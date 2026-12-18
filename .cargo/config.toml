@@ -1,0 +1,27 @@
+# Project-local cargo settings.
+#
+# Windows build: Rust's GNU toolchain (x86_64-pc-windows-gnu) plus the
+# WinLibs MinGW-w64 compiler (winget install BrechtSanders.WinLibs.POSIX.UCRT).
+# The paths are absolute so `cargo build` works even from a process whose PATH
+# was captured before the compiler was installed (e.g. Craft Anything's checker).
+# On another machine, edit or delete the [target.x86_64-pc-windows-gnu] and
+# [env] entries and put MinGW's bin folder on PATH instead.
+#
+# Linux build: nothing here applies (see packaging/build-appimage.sh).
+
+[target.x86_64-pc-windows-gnu]
+linker = "C:/Users/rmzk/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/gcc.exe"
+rustflags = [
+  "-C", "dlltool=C:/Users/rmzk/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/dlltool.exe",
+  # Bundle the GCC/C++ runtimes into the .exe so it runs on any Windows PC
+  # without extra DLLs (portable single file).
+  "-C", "link-arg=-static",
+  "-C", "link-arg=-static-libgcc",
+]
+
+[env]
+CC_x86_64_pc_windows_gnu = "C:/Users/rmzk/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/gcc.exe"
+AR_x86_64_pc_windows_gnu = "C:/Users/rmzk/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/ar.exe"
+
+[term]
+color = "never"

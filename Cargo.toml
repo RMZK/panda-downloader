@@ -1,0 +1,72 @@
+[package]
+name = "hitomi-downloader"
+version = "0.2.0"
+edition = "2021"
+description = "Panda Downloader: a lean, self-contained gallery downloader for Hitomi.la, E-Hentai and direct links (Rust + egui)"
+license = "MIT"
+
+# Stand-alone workspace so cargo does not climb out of app/ looking for a parent.
+[workspace]
+
+[dependencies]
+# Window and UI. The OpenGL (glow) backend keeps the build lean and runs on
+# plain Windows and on Linux through Mesa, including software rendering.
+eframe = { version = "0.38", default-features = false, features = [
+    "glow", "default_fonts", "clipboard", "wayland", "x11",
+] }
+# Blocking HTTP client with rustls: no OpenSSL, no system libraries.
+# TLS uses the `ring` crypto provider (plain C + asm built by the cc crate)
+# instead of aws-lc, which would need cmake/NASM on Windows.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+# preserve_order: written JSON keeps the field order (LANraragi .json files read like the EZE samples).
+serde_json = { version = "1", features = ["preserve_order"] }
+regex = { version = "1", default-features = false, features = ["std", "perf", "unicode"] }
+# Google's Material Symbols (Apache-2.0) as an egui icon font, built into the program.
+egui_material_icons = { version = "0.10", default-features = false, features = ["filled"] }
+# PNG writer (screenshot option) and pure-Rust decoders for list thumbnails.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+rfd = "0.18"
+# Random GUIDs for the LANraragi export.
+getrandom = "0.2"
+# Optional "save as .zip/.cbz" after download (pure-Rust deflate).
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+# Only for the AppImage packer (cargo run --release --features packaging --bin pack-appimage).
+backhand = { version = "0.25", default-features = false, features = ["gzip"], optional = true }
+# Only for turning assets/panda.svg into the icon pictures (--bin make-icons).
+resvg = { version = "0.51", default-features = false, optional = true }
+
+[features]
+packaging = ["dep:backhand", "dep:resvg"]
+
+[[bin]]
+name = "panda-downloader"
+path = "src/main.rs"
+
+[[bin]]
+name = "make-icons"
+path = "src/bin/make-icons.rs"
+required-features = ["packaging"]
+
+[[bin]]
+name = "pack-appimage"
+path = "src/bin/pack-appimage.rs"
+required-features = ["packaging"]
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+arboard = { version = "3", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "unwind"
+
+[profile.dev]
+opt-level = 1
