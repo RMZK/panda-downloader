@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/panda.svg" alt="Panda Downloader logo" width="160">
+</p>
+
 # Panda Downloader (Rust rebuild of Hitomi Downloader)
 
 A lean, self-contained remake of the Hitomi-Downloader GUI: one program, no
